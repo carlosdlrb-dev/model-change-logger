@@ -1,8 +1,28 @@
 {
     "name": "carlosdev/model-change-logger",
-    "description": "Laravel library for recording changes (update and delete) in models.",
+    "description": "Laravel package to log changes (update and delete) in Eloquent models, including changed fields, user, and timestamps.",
     "type": "library",
     "license": "MIT",
+    "keywords": [
+      "laravel",
+      "audit",
+      "logger",
+      "change logger",
+      "model changes",
+      "model logger",
+      "tracks changes",
+      "laravel audit",  
+      "laravel model audit",
+      "activity log",
+      "eloquent audit",
+      "eloquent changes"
+    ],
+    "authors": [
+      {
+        "name": "Carlos-Dev09",
+        "email": "carlosdelarosa1009@gmail.com"
+      }
+    ],
     "autoload": {
       "psr-4": {
         "CarlosDev\\ModelChangeLogger\\": "src/"
