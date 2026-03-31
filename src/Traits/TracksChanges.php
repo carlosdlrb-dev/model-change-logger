@@ -9,6 +9,26 @@ trait TracksChanges
 {
     public static function bootTracksChanges()
     {
+        static::created(function ($model) {
+            $attributes = $model->getAttributes();
+            $auditFields = property_exists($model, 'auditFields') ? $model->auditFields : null;
+
+            if (is_array($auditFields)) {
+                $attributes = array_intersect_key($attributes, array_flip($auditFields));
+            }
+
+            ModelChange::create([
+                'model_type' => get_class($model),
+                'model_id'   => $model->getKey(),
+                'field'      => null,
+                'old_value'  => null,
+                'new_value'  => json_encode($attributes),
+                'user_id'    => Auth::id(),
+                'event'      => 'created',
+                'changed_at' => now(),
+            ]);
+        });
+
         static::updating(function ($model) {
             $original = $model->getOriginal();
             $changes = $model->getDirty();
