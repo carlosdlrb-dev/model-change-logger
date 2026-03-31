@@ -1,6 +1,8 @@
 # Model Change Logger
+![CI](https://github.com/carlosdev/model-change-logger/actions/workflows/ci.yml/badge.svg)
+
 **Laravel library for recording changes (create, update, delete) in models.**  
-Records changes, previous value, new value, the responsible user, and the date of the change in a database table.
+Records JSON snapshots of changes, the responsible user, and the date of the change in a database table.
 
 ---
 
@@ -34,6 +36,63 @@ class JobOffer extends Model
 If you want to record only certain attributes, define the $auditFields property in your model:
 ```php
 protected array $auditFields = ['job_offer_status_id', 'title'];
+```
+
+## 🧪 Examples
+
+### Create
+```php
+$post = Post::create([
+        'title' => 'Hello World',
+        'content' => 'First post',
+]);
+```
+
+Recorded values:
+```json
+{
+    "event": "created",
+    "old_value": null,
+    "new_value": {
+        "title": "Hello World",
+        "content": "First post"
+    }
+}
+```
+
+### Update
+```php
+$post->update(['title' => 'New title']);
+```
+
+Recorded values:
+```json
+{
+    "event": "updated",
+    "old_value": {
+        "title": "Hello World"
+    },
+    "new_value": {
+        "title": "New title"
+    }
+}
+```
+
+### Delete
+```php
+$post->delete();
+```
+
+Recorded values:
+```json
+{
+    "event": "deleted",
+    "old_value": {
+        "title": "New title",
+        "content": "First post"
+    },
+    "new_value": null
+}
 ```
 
 ## 🧠 What does it record?
