@@ -62,26 +62,6 @@ trait TracksChanges
                 ]);
             }
 
-            foreach ($changes as $field => $newValue) {
-                if (is_array($auditFields) && !in_array($field, $auditFields)) {
-                    continue;
-                }
-
-                $oldValue = $original[$field] ?? null;
-
-                if ((string) $oldValue !== (string) $newValue) {
-                    ModelChange::create([
-                        'model_type' => get_class($model),
-                        'model_id'   => $model->getKey(),
-                        'field'      => $field,
-                        'old_value'  => $oldValue,
-                        'new_value'  => $newValue,
-                        'user_id'    => Auth::id(),
-                        'event'      => 'updated',
-                        'changed_at' => now(),
-                    ]);
-                }
-            }
         });
 
         static::deleted(function ($model) {
