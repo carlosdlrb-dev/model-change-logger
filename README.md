@@ -11,7 +11,7 @@ Add the package to your project via Composer:
 composer require carlosdev/model-change-logger
 ```
 
-Make sure you have PHP 8.0+ and Laravel 10.
+Make sure you have PHP 8.0+ and Laravel 10 - 13.
 
 ## 🔧 Configuration
 
@@ -39,6 +39,7 @@ protected array $auditFields = ['job_offer_status_id', 'title'];
 ## 🧠 What does it record?
 
 - JSON payload with old/new values for changed fields on update().
+- JSON payload with all tracked fields on create.
 - Deletions (delete and forceDelete), saving the event but without specific fields.
 - Responsible user (Auth::id()).
 - Affected model and ID.
@@ -50,7 +51,6 @@ protected array $auditFields = ['job_offer_status_id', 'title'];
 |-------|-------------|
 | model_type | Class of the affected model (App\Models\X) |
 | model_id | ID of the modified model |
-| field | Field that changed |
 | old_value | Previous value of the field |
 | new_value | New value of the field |
 | user_id | ID of the user who made the change |
