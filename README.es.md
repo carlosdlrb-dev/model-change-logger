@@ -1,0 +1,133 @@
+# Model Change Logger
+![CI](https://github.com/carlosdev/model-change-logger/actions/workflows/ci.yml/badge.svg)
+
+**Libreria Laravel para registrar cambios (create, update, delete) en modelos.**  
+Registra snapshots JSON de cambios, el usuario responsable y la fecha del cambio en una tabla.
+
+---
+
+## 📦 Instalacion
+
+Agrega el paquete a tu proyecto con Composer:
+```bash
+composer require carlosdev/model-change-logger
+```
+
+Asegurate de tener PHP 8.0+ y Laravel 10 - 13.
+
+## 🔧 Configuracion
+
+Publica y ejecuta las migraciones:
+```bash
+php artisan migrate
+```
+
+Usa el trait en el modelo que quieres auditar:
+```php
+use CarlosDev\ModelChangeLogger\Traits\TracksChanges;
+
+class JobOffer extends Model
+{
+    use TracksChanges;
+}
+```
+
+(Opcional) Auditar solo atributos especificos:
+Si quieres registrar solo ciertos atributos, define la propiedad $auditFields en tu modelo:
+```php
+protected array $auditFields = ['job_offer_status_id', 'title'];
+```
+
+## 🧪 Ejemplos
+
+### Create
+```php
+$post = Post::create([
+        'title' => 'Hello World',
+        'content' => 'First post',
+]);
+```
+
+Valores registrados:
+```json
+{
+    "event": "created",
+    "old_value": null,
+    "new_value": {
+        "title": "Hello World",
+        "content": "First post"
+    }
+}
+```
+
+### Update
+```php
+$post->update(['title' => 'New title']);
+```
+
+Valores registrados:
+```json
+{
+    "event": "updated",
+    "old_value": {
+        "title": "Hello World"
+    },
+    "new_value": {
+        "title": "New title"
+    }
+}
+```
+
+### Delete
+```php
+$post->delete();
+```
+
+Valores registrados:
+```json
+{
+    "event": "deleted",
+    "old_value": {
+        "title": "New title",
+        "content": "First post"
+    },
+    "new_value": null
+}
+```
+
+## 🧠 Que registra?
+
+- JSON con valores old/new para los atributos cambiados en update().
+- JSON con todos los atributos auditados en create.
+- Deletes (delete y forceDelete), guardando un snapshot JSON en old_value.
+- Usuario responsable (Auth::id()).
+- Modelo afectado e ID.
+- Fecha y hora del cambio.
+
+## 📄 Estructura de la tabla model_changes
+
+| Columna | Descripcion |
+|-------|-------------|
+| model_type | Clase del modelo afectado (App\Models\X) |
+| model_id | ID del modelo modificado |
+| old_value | Valor anterior |
+| new_value | Valor nuevo |
+| user_id | ID del usuario que hizo el cambio |
+| event | Tipo de evento (updated, deleted, etc.) |
+| changed_at | Fecha y hora del cambio |
+
+
+## ✅ Compatibilidad
+
+- PHP: >= 8.0
+- Laravel: ^10.0 - ^13.0
+
+## 📬 Contribuciones
+
+Sugerencias, mejoras y pull requests son bienvenidos! 🚀
+
+Este paquete esta pensado para proyectos que requieren trazabilidad de cambios sin depender de paquetes de auditoria complejos.
+
+## 📄 Licencia
+
+MIT © CarlosDev

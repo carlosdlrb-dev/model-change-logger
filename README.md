@@ -1,6 +1,8 @@
 # Model Change Logger
 ![CI](https://github.com/carlosdev/model-change-logger/actions/workflows/ci.yml/badge.svg)
 
+[Leer en Espanol](README.es.md)
+
 **Laravel library for recording changes (create, update, delete) in models.**  
 Records JSON snapshots of changes, the responsible user, and the date of the change in a database table.
 
