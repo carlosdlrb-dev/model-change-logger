@@ -1,6 +1,6 @@
 # Model Change Logger
-**Laravel library for recording changes (update and delete) in models.**  
-Records modified fields, their previous value, new value, the responsible user, and the date of the change in a database table.
+**Laravel library for recording changes (create, update, delete) in models.**  
+Records changes, previous value, new value, the responsible user, and the date of the change in a database table.
 
 ---
 
@@ -30,29 +30,29 @@ class JobOffer extends Model
 }
 ```
 
-(Optional) Audit only specific fields:
-If you want to record only certain fields, define the $auditFields property in your model:
+(Optional) Audit only specific attributes:
+If you want to record only certain attributes, define the $auditFields property in your model:
 ```php
 protected array $auditFields = ['job_offer_status_id', 'title'];
 ```
 
 ## 🧠 What does it record?
 
-- JSON payload with old/new values for changed fields on update().
-- JSON payload with all tracked fields on create.
-- Deletions (delete and forceDelete), saving the event but without specific fields.
+- JSON payload with old/new values for changed attributes on update().
+- JSON payload with all tracked attributes on create.
+- Deletions (delete and forceDelete), saving the event but without specific values.
 - Responsible user (Auth::id()).
 - Affected model and ID.
 - Date and time of the change.
 
 ## 📄 Structure of the model_changes table
 
-| Field | Description |
+| Column | Description |
 |-------|-------------|
 | model_type | Class of the affected model (App\Models\X) |
 | model_id | ID of the modified model |
-| old_value | Previous value of the field |
-| new_value | New value of the field |
+| old_value | Previous value |
+| new_value | New value |
 | user_id | ID of the user who made the change |
 | event | Type of event (updated, deleted, etc.) |
 | changed_at | Date and time of the change |
@@ -61,7 +61,7 @@ protected array $auditFields = ['job_offer_status_id', 'title'];
 ## ✅ Compatibility
 
 - PHP: >= 8.0
-- Laravel: ^10.0
+- Laravel: ^10.0 - ^13.0
 
 ## 📬 Contributions
 
