@@ -20,7 +20,6 @@ trait TracksChanges
             ModelChange::create([
                 'model_type' => get_class($model),
                 'model_id'   => $model->getKey(),
-                'field'      => null,
                 'old_value'  => null,
                 'new_value'  => json_encode($attributes),
                 'user_id'    => Auth::id(),
@@ -53,7 +52,6 @@ trait TracksChanges
                 ModelChange::create([
                     'model_type' => get_class($model),
                     'model_id'   => $model->getKey(),
-                    'field'      => null,
                     'old_value'  => json_encode($changedOriginal),
                     'new_value'  => json_encode($changedAttributes),
                     'user_id'    => Auth::id(),
@@ -72,7 +70,6 @@ trait TracksChanges
             ModelChange::create([
                 'model_type' => get_class($model),
                 'model_id'   => $model->getKey(),
-                'field'      => null,
                 'old_value'  => null,
                 'new_value'  => null,
                 'user_id'    => Auth::id(),

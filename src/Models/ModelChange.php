@@ -10,7 +10,6 @@ class ModelChange extends Model
     protected $fillable = [
         'model_type',
         'model_id',
-        'field',
         'old_value',
         'new_value',
         'user_id',
