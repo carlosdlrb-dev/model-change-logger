@@ -39,7 +39,6 @@ protected array $auditFields = ['job_offer_status_id', 'title'];
 ## 🧠 What does it record?
 
 - JSON payload with old/new values for changed fields on update().
-- Changes to individual fields when performing update().
 - Deletions (delete and forceDelete), saving the event but without specific fields.
 - Responsible user (Auth::id()).
 - Affected model and ID.
