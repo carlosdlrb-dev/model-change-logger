@@ -77,8 +77,8 @@ trait TracksChanges
             ModelChange::create([
                 'model_type' => get_class($model),
                 'model_id'   => $model->getKey(),
-                'old_value'  => null,
-                'new_value'  => json_encode($attributes),
+                'old_value'  => json_encode($attributes),
+                'new_value'  => null,
                 'user_id'    => Auth::id(),
                 'event'      => $event,
                 'changed_at' => now(),
