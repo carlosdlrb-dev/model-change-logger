@@ -32,8 +32,35 @@ trait TracksChanges
         static::updating(function ($model) {
             $original = $model->getOriginal();
             $changes = $model->getDirty();
+            $attributes = $model->getAttributes();
+
+            if (empty($changes)) {
+                return;
+            }
 
             $auditFields = property_exists($model, 'auditFields') ? $model->auditFields : null;
+
+            $changedOriginal = array_intersect_key($original, $changes);
+            $changedAttributes = array_intersect_key($attributes, $changes);
+
+            if (is_array($auditFields)) {
+                $allowedFields = array_flip($auditFields);
+                $changedOriginal = array_intersect_key($changedOriginal, $allowedFields);
+                $changedAttributes = array_intersect_key($changedAttributes, $allowedFields);
+            }
+
+            if (!empty($changedAttributes)) {
+                ModelChange::create([
+                    'model_type' => get_class($model),
+                    'model_id'   => $model->getKey(),
+                    'field'      => null,
+                    'old_value'  => json_encode($changedOriginal),
+                    'new_value'  => json_encode($changedAttributes),
+                    'user_id'    => Auth::id(),
+                    'event'      => 'updated',
+                    'changed_at' => now(),
+                ]);
+            }
 
             foreach ($changes as $field => $newValue) {
                 if (is_array($auditFields) && !in_array($field, $auditFields)) {
