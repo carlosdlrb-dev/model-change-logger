@@ -67,11 +67,18 @@ trait TracksChanges
                 ? 'force_deleted'
                 : 'deleted';
 
+            $attributes = $model->getAttributes();
+            $auditFields = property_exists($model, 'auditFields') ? $model->auditFields : null;
+
+            if (is_array($auditFields)) {
+                $attributes = array_intersect_key($attributes, array_flip($auditFields));
+            }
+
             ModelChange::create([
                 'model_type' => get_class($model),
                 'model_id'   => $model->getKey(),
                 'old_value'  => null,
-                'new_value'  => null,
+                'new_value'  => json_encode($attributes),
                 'user_id'    => Auth::id(),
                 'event'      => $event,
                 'changed_at' => now(),
