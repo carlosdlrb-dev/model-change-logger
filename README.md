@@ -40,7 +40,7 @@ protected array $auditFields = ['job_offer_status_id', 'title'];
 
 - JSON payload with old/new values for changed attributes on update().
 - JSON payload with all tracked attributes on create.
-- Deletions (delete and forceDelete), saving the event but without specific values.
+- Deletions (delete and forceDelete), saving a JSON snapshot of tracked attributes.
 - Responsible user (Auth::id()).
 - Affected model and ID.
 - Date and time of the change.
