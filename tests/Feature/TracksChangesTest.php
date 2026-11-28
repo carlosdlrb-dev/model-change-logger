@@ -3,10 +3,12 @@
 namespace CarlosDev\ModelChangeLogger\Tests\Feature;
 
 use CarlosDev\ModelChangeLogger\Models\ModelChange;
+use CarlosDev\ModelChangeLogger\Tests\Models\AuditedPost;
 use CarlosDev\ModelChangeLogger\Tests\Models\Post;
 use CarlosDev\ModelChangeLogger\Tests\Models\SoftPost;
 use CarlosDev\ModelChangeLogger\Tests\Models\UuidPost;
 use Illuminate\Database\Eloquent\Relations\Relation;
+use Illuminate\Foundation\Auth\User;
 use CarlosDev\ModelChangeLogger\Tests\TestCase;
 
 class TracksChangesTest extends TestCase
@@ -120,5 +122,33 @@ class TracksChangesTest extends TestCase
         $this->assertTrue($post->is(ModelChange::first()->model));
 
         Relation::morphMap([], false);
+    }
+
+    public function test_it_only_logs_audit_fields(): void
+    {
+        $post = AuditedPost::create(['title' => 'Title', 'content' => 'Body']);
+        $post->update(['content' => 'Other body']);
+        $post->update(['title' => 'New title', 'content' => 'Third body']);
+
+        $this->assertSame(['title' => 'Title'], ModelChange::where('event', 'created')->value('new_value'));
+        $this->assertSame(['title' => 'New title'], ModelChange::where('event', 'updated')->sole()->new_value);
+    }
+
+    public function test_it_logs_authenticated_user(): void
+    {
+        $this->actingAs((new User())->forceFill(['id' => 7]));
+
+        Post::create(['title' => 'With user']);
+
+        $this->assertEquals(7, ModelChange::value('user_id'));
+    }
+
+    public function test_it_does_not_log_update_without_changes(): void
+    {
+        $post = Post::create(['title' => 'Same']);
+        $post->save();
+        $post->update(['title' => 'Same']);
+
+        $this->assertSame(0, ModelChange::where('event', 'updated')->count());
     }
 }
