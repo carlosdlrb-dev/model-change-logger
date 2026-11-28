@@ -13,13 +13,18 @@ Agrega el paquete a tu proyecto con Composer:
 composer require carlosdev/model-change-logger
 ```
 
-Asegurate de tener PHP 8.0+ y Laravel 10 - 13.
+Asegurate de tener PHP 8.1+ y Laravel 10 - 13.
 
 ## 🔧 Configuracion
 
-Publica y ejecuta las migraciones:
+Ejecuta las migraciones:
 ```bash
 php artisan migrate
+```
+
+(Opcional) Publica la migracion para personalizarla:
+```bash
+php artisan vendor:publish --tag=model-change-logger-migrations
 ```
 
 Usa el trait en el modelo que quieres auditar:
@@ -119,7 +124,7 @@ Valores registrados:
 
 ## ✅ Compatibilidad
 
-- PHP: >= 8.0
+- PHP: >= 8.1
 - Laravel: ^10.0 - ^13.0
 
 ## 📬 Contribuciones
