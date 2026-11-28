@@ -140,7 +140,9 @@ class TracksChangesTest extends TestCase
 
         Post::create(['title' => 'With user']);
 
-        $this->assertEquals(7, ModelChange::value('user_id'));
+        $change = ModelChange::first();
+        $this->assertEquals(7, $change->user_id);
+        $this->assertSame(User::class, $change->user_type);
     }
 
     public function test_it_does_not_log_update_without_changes(): void
@@ -150,5 +152,17 @@ class TracksChangesTest extends TestCase
         $post->update(['title' => 'Same']);
 
         $this->assertSame(0, ModelChange::where('event', 'updated')->count());
+    }
+
+    public function test_it_prunes_old_changes(): void
+    {
+        Post::create(['title' => 'Recent']);
+        ModelChange::query()->update(['changed_at' => now()->subDays(10)]);
+        Post::create(['title' => 'Old']);
+        ModelChange::where('id', ModelChange::max('id'))->update(['changed_at' => now()->subDays(400)]);
+
+        $this->artisan('model:prune', ['--model' => ModelChange::class])->assertSuccessful();
+
+        $this->assertSame(['Recent'], ModelChange::pluck('new_value')->pluck('title')->all());
     }
 }

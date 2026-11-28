@@ -3,10 +3,13 @@
 namespace CarlosDev\ModelChangeLogger\Tests;
 
 use CarlosDev\ModelChangeLogger\ModelChangeLoggerServiceProvider;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Orchestra\Testbench\TestCase as Orchestra;
 
 abstract class TestCase extends Orchestra
 {
+    use RefreshDatabase;
+
     protected function getPackageProviders($app)
     {
         return [ModelChangeLoggerServiceProvider::class];
@@ -14,7 +17,7 @@ abstract class TestCase extends Orchestra
 
     protected function defineEnvironment($app)
     {
-        $app['config']->set('database.default', 'testing');
+        $app['config']->set('database.default', env('DB_CONNECTION', 'testing'));
         $app['config']->set('database.connections.testing', [
             'driver' => 'sqlite',
             'database' => ':memory:',
@@ -22,11 +25,8 @@ abstract class TestCase extends Orchestra
         ]);
     }
 
-    protected function setUp(): void
+    protected function defineDatabaseMigrations()
     {
-        parent::setUp();
-
         $this->loadMigrationsFrom(__DIR__.'/database/migrations');
-        $this->artisan('migrate', ['--database' => 'testing'])->run();
     }
 }

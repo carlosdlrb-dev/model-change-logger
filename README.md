@@ -108,7 +108,7 @@ Recorded values:
 - JSON payload with all tracked attributes on create.
 - Deletions (delete and forceDelete), saving a JSON snapshot of tracked attributes in old_value.
 - Soft delete restores (`restored` event).
-- Responsible user (Auth::id(), using the current default guard).
+- Responsible user (id and morph class, using the current default guard).
 - Affected model and ID.
 - Date and time of the change.
 
@@ -121,6 +121,21 @@ $post->modelChanges; // morphMany of ModelChange
 
 $change->old_value;  // array (cast)
 $change->model;      // the audited model (morphTo)
+$change->user;       // the user who made the change (morphTo)
+```
+
+## 🧹 Pruning
+
+Records older than `prune_after_days` (365 by default) can be deleted with Laravel's `model:prune`. Schedule it in `routes/console.php`:
+```php
+use CarlosDev\ModelChangeLogger\Models\ModelChange;
+
+Schedule::command('model:prune', ['--model' => [ModelChange::class]])->daily();
+```
+
+To change the retention, publish the config:
+```bash
+php artisan vendor:publish --tag=model-change-logger-config
 ```
 
 ## ⚠️ Limitations
@@ -137,6 +152,7 @@ $change->model;      // the audited model (morphTo)
 | old_value | Previous value |
 | new_value | New value |
 | user_id | ID of the user who made the change |
+| user_type | Class (or morph alias) of the user who made the change |
 | event | Type of event (updated, deleted, etc.) |
 | changed_at | Date and time of the change |
 

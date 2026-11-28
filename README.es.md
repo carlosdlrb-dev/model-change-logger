@@ -106,7 +106,7 @@ Valores registrados:
 - JSON con todos los atributos auditados en create.
 - Deletes (delete y forceDelete), guardando un snapshot JSON en old_value.
 - Restauraciones de soft delete (evento `restored`).
-- Usuario responsable (Auth::id(), usando el guard por defecto actual).
+- Usuario responsable (id y clase morph, usando el guard por defecto actual).
 - Modelo afectado e ID.
 - Fecha y hora del cambio.
 
@@ -119,6 +119,21 @@ $post->modelChanges; // morphMany de ModelChange
 
 $change->old_value;  // array (cast)
 $change->model;      // el modelo auditado (morphTo)
+$change->user;       // el usuario que hizo el cambio (morphTo)
+```
+
+## 🧹 Limpieza (pruning)
+
+Los registros con mas de `prune_after_days` dias (365 por defecto) se pueden borrar con `model:prune` de Laravel. Programalo en `routes/console.php`:
+```php
+use CarlosDev\ModelChangeLogger\Models\ModelChange;
+
+Schedule::command('model:prune', ['--model' => [ModelChange::class]])->daily();
+```
+
+Para cambiar la retencion, publica la configuracion:
+```bash
+php artisan vendor:publish --tag=model-change-logger-config
 ```
 
 ## ⚠️ Limitaciones
@@ -135,6 +150,7 @@ $change->model;      // el modelo auditado (morphTo)
 | old_value | Valor anterior |
 | new_value | Valor nuevo |
 | user_id | ID del usuario que hizo el cambio |
+| user_type | Clase (o alias morph) del usuario que hizo el cambio |
 | event | Tipo de evento (updated, deleted, etc.) |
 | changed_at | Fecha y hora del cambio |
 

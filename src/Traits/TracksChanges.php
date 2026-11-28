@@ -3,6 +3,7 @@
 namespace CarlosDev\ModelChangeLogger\Traits;
 
 use CarlosDev\ModelChangeLogger\Models\ModelChange;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Auth;
 
 trait TracksChanges
@@ -61,12 +62,15 @@ trait TracksChanges
 
     private static function logModelChange($model, string $event, ?array $old, ?array $new): void
     {
+        $user = Auth::user();
+
         ModelChange::create([
             'model_type' => $model->getMorphClass(),
             'model_id'   => $model->getKey(),
             'old_value'  => $old,
             'new_value'  => $new,
-            'user_id'    => Auth::id(),
+            'user_id'    => $user?->getAuthIdentifier(),
+            'user_type'  => $user instanceof Model ? $user->getMorphClass() : null,
             'event'      => $event,
             'changed_at' => now(),
         ]);

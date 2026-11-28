@@ -2,6 +2,14 @@
 
 All notable changes to this project will be documented in this file.
 
+## 3.1.0 - 2026-11-28
+
+### Added
+
+- `user_type` column and `user()` relation on `ModelChange`. Run `php artisan migrate` after upgrading.
+- Pruning of old records with `model:prune` (`prune_after_days` config, 365 by default).
+- CI runs the test suite on MySQL 8.4 and PostgreSQL 17.
+
 ## 3.0.0 - 2026-11-28
 
 ### Breaking changes

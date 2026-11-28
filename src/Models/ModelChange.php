@@ -1,10 +1,13 @@
 <?php
 namespace CarlosDev\ModelChangeLogger\Models;
 
+use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 
 class ModelChange extends Model
 {
+    use MassPrunable;
+
     public $timestamps = false;
 
     protected $fillable = [
@@ -13,6 +16,7 @@ class ModelChange extends Model
         'old_value',
         'new_value',
         'user_id',
+        'user_type',
         'event',
         'changed_at'
     ];
@@ -26,5 +30,15 @@ class ModelChange extends Model
     public function model()
     {
         return $this->morphTo();
+    }
+
+    public function user()
+    {
+        return $this->morphTo();
+    }
+
+    public function prunable()
+    {
+        return static::where('changed_at', '<', now()->subDays(config('model-change-logger.prune_after_days')));
     }
 }
