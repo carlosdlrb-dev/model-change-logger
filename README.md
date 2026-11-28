@@ -1,5 +1,5 @@
 # Model Change Logger
-![CI](https://github.com/carlosdev/model-change-logger/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/carlosdlrb-dev/model-change-logger/actions/workflows/ci.yml/badge.svg)
 
 [Leer en Espanol](README.es.md)
 
@@ -15,7 +15,7 @@ Add the package to your project via Composer:
 composer require carlosdev/model-change-logger
 ```
 
-Make sure you have PHP 8.1+ and Laravel 10 - 13.
+Make sure you have PHP 8.2+ and Laravel 11 - 13.
 
 ## 🔧 Configuration
 
@@ -107,9 +107,26 @@ Recorded values:
 - JSON payload with old/new values for changed attributes on update().
 - JSON payload with all tracked attributes on create.
 - Deletions (delete and forceDelete), saving a JSON snapshot of tracked attributes in old_value.
-- Responsible user (Auth::id()).
+- Soft delete restores (`restored` event).
+- Responsible user (Auth::id(), using the current default guard).
 - Affected model and ID.
 - Date and time of the change.
+
+Attributes listed in the model's `$hidden` are never recorded.
+
+## 🔎 Reading the history
+
+```php
+$post->modelChanges; // morphMany of ModelChange
+
+$change->old_value;  // array (cast)
+$change->model;      // the audited model (morphTo)
+```
+
+## ⚠️ Limitations
+
+- Mass updates/deletes (`Post::where(...)->update()`) don't fire Eloquent events, so they are not recorded.
+- `user_id` comes from the default guard. Routes protected by `auth:<guard>` set that guard as default automatically.
 
 ## 📄 Structure of the model_changes table
 
@@ -126,8 +143,8 @@ Recorded values:
 
 ## ✅ Compatibility
 
-- PHP: >= 8.1
-- Laravel: ^10.0 - ^13.0
+- PHP: >= 8.2
+- Laravel: ^11.0 - ^13.0
 
 ## 📬 Contributions
 
