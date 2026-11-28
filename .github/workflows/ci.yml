@@ -33,7 +33,7 @@ jobs:
         run: |
           composer require "illuminate/support:${{ matrix.laravel }}" --no-update --no-interaction
           composer require "orchestra/testbench:${{ matrix.testbench }}" --dev --no-update --no-interaction
-          composer update --prefer-dist --no-interaction
+          composer update --prefer-dist --no-interaction ${{ matrix.laravel == '11.*' && '--no-security-blocking' || '' }}
 
       - name: Run tests
         run: vendor/bin/phpunit
