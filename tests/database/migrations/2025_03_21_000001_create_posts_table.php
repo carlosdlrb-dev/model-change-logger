@@ -11,12 +11,20 @@ return new class extends Migration {
             $table->id();
             $table->string('title');
             $table->text('content')->nullable();
+            $table->string('secret')->nullable();
+            $table->timestamps();
+        });
+
+        Schema::create('uuid_posts', function (Blueprint $table) {
+            $table->uuid('id')->primary();
+            $table->string('title');
             $table->timestamps();
         });
     }
 
     public function down(): void
     {
+        Schema::dropIfExists('uuid_posts');
         Schema::dropIfExists('posts');
     }
 };

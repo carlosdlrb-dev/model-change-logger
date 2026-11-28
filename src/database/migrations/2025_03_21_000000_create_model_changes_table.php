@@ -8,10 +8,10 @@ return new class extends Migration {
         Schema::create('model_changes', function (Blueprint $table) {
             $table->id();
             $table->string('model_type');
-            $table->unsignedBigInteger('model_id');
+            $table->string('model_id');
             $table->text('old_value')->nullable();
             $table->text('new_value')->nullable();
-            $table->unsignedBigInteger('user_id')->nullable();
+            $table->string('user_id')->nullable();
             $table->string('event')->default('updated');
             $table->timestamp('changed_at');
         });

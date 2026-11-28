@@ -10,56 +10,23 @@ trait TracksChanges
     public static function bootTracksChanges()
     {
         static::created(function ($model) {
-            $attributes = $model->getAttributes();
-            $auditFields = property_exists($model, 'auditFields') ? $model->auditFields : null;
-
-            if (is_array($auditFields)) {
-                $attributes = array_intersect_key($attributes, array_flip($auditFields));
-            }
-
-            ModelChange::create([
-                'model_type' => get_class($model),
-                'model_id'   => $model->getKey(),
-                'old_value'  => null,
-                'new_value'  => json_encode($attributes),
-                'user_id'    => Auth::id(),
-                'event'      => 'created',
-                'changed_at' => now(),
-            ]);
+            self::logModelChange($model, 'created', null, self::auditableAttributes($model, $model->getAttributes()));
         });
 
-        static::updating(function ($model) {
-            $original = $model->getOriginal();
-            $changes = $model->getDirty();
-            $attributes = $model->getAttributes();
+        static::updated(function ($model) {
+            $changes = $model->getChanges();
 
-            if (empty($changes)) {
-                return;
+            if ($model->usesTimestamps()) {
+                unset($changes[$model->getUpdatedAtColumn()]);
             }
 
-            $auditFields = property_exists($model, 'auditFields') ? $model->auditFields : null;
+            $changes = self::auditableAttributes($model, $changes);
 
-            $changedOriginal = array_intersect_key($original, $changes);
-            $changedAttributes = array_intersect_key($attributes, $changes);
-
-            if (is_array($auditFields)) {
-                $allowedFields = array_flip($auditFields);
-                $changedOriginal = array_intersect_key($changedOriginal, $allowedFields);
-                $changedAttributes = array_intersect_key($changedAttributes, $allowedFields);
+            if (!empty($changes)) {
+                // getOriginal() still holds pre-save values here; it is synced after the updated event.
+                $original = array_intersect_key($model->getOriginal(), $changes);
+                self::logModelChange($model, 'updated', $original, $changes);
             }
-
-            if (!empty($changedAttributes)) {
-                ModelChange::create([
-                    'model_type' => get_class($model),
-                    'model_id'   => $model->getKey(),
-                    'old_value'  => json_encode($changedOriginal),
-                    'new_value'  => json_encode($changedAttributes),
-                    'user_id'    => Auth::id(),
-                    'event'      => 'updated',
-                    'changed_at' => now(),
-                ]);
-            }
-
         });
 
         static::deleted(function ($model) {
@@ -67,22 +34,31 @@ trait TracksChanges
                 ? 'force_deleted'
                 : 'deleted';
 
-            $attributes = $model->getAttributes();
-            $auditFields = property_exists($model, 'auditFields') ? $model->auditFields : null;
-
-            if (is_array($auditFields)) {
-                $attributes = array_intersect_key($attributes, array_flip($auditFields));
-            }
-
-            ModelChange::create([
-                'model_type' => get_class($model),
-                'model_id'   => $model->getKey(),
-                'old_value'  => json_encode($attributes),
-                'new_value'  => null,
-                'user_id'    => Auth::id(),
-                'event'      => $event,
-                'changed_at' => now(),
-            ]);
+            self::logModelChange($model, $event, self::auditableAttributes($model, $model->getAttributes()), null);
         });
+    }
+
+    private static function auditableAttributes($model, array $attributes): array
+    {
+        $auditFields = property_exists($model, 'auditFields') ? $model->auditFields : null;
+
+        if (is_array($auditFields)) {
+            $attributes = array_intersect_key($attributes, array_flip($auditFields));
+        }
+
+        return array_diff_key($attributes, array_flip($model->getHidden()));
+    }
+
+    private static function logModelChange($model, string $event, ?array $old, ?array $new): void
+    {
+        ModelChange::create([
+            'model_type' => get_class($model),
+            'model_id'   => $model->getKey(),
+            'old_value'  => $old === null ? null : json_encode($old),
+            'new_value'  => $new === null ? null : json_encode($new),
+            'user_id'    => Auth::id(),
+            'event'      => $event,
+            'changed_at' => now(),
+        ]);
     }
 }

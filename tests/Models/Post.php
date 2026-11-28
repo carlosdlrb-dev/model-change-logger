@@ -14,5 +14,8 @@ class Post extends Model
     protected $fillable = [
         'title',
         'content',
+        'secret',
     ];
+
+    protected $hidden = ['secret'];
 }
