@@ -1,5 +1,5 @@
 # Model Change Logger
-![CI](https://github.com/carlosdev/model-change-logger/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/carlosdlrb-dev/model-change-logger/actions/workflows/ci.yml/badge.svg)
 
 **Libreria Laravel para registrar cambios (create, update, delete) en modelos.**  
 Registra snapshots JSON de cambios, el usuario responsable y la fecha del cambio en una tabla.
@@ -13,13 +13,18 @@ Agrega el paquete a tu proyecto con Composer:
 composer require carlosdev/model-change-logger
 ```
 
-Asegurate de tener PHP 8.0+ y Laravel 10 - 13.
+Asegurate de tener PHP 8.2+ y Laravel 11 - 13.
 
 ## 🔧 Configuracion
 
-Publica y ejecuta las migraciones:
+Ejecuta las migraciones:
 ```bash
 php artisan migrate
+```
+
+(Opcional) Publica la migracion para personalizarla:
+```bash
+php artisan vendor:publish --tag=model-change-logger-migrations
 ```
 
 Usa el trait en el modelo que quieres auditar:
@@ -100,9 +105,26 @@ Valores registrados:
 - JSON con valores old/new para los atributos cambiados en update().
 - JSON con todos los atributos auditados en create.
 - Deletes (delete y forceDelete), guardando un snapshot JSON en old_value.
-- Usuario responsable (Auth::id()).
+- Restauraciones de soft delete (evento `restored`).
+- Usuario responsable (Auth::id(), usando el guard por defecto actual).
 - Modelo afectado e ID.
 - Fecha y hora del cambio.
+
+Los atributos del `$hidden` del modelo nunca se registran.
+
+## 🔎 Leer el historial
+
+```php
+$post->modelChanges; // morphMany de ModelChange
+
+$change->old_value;  // array (cast)
+$change->model;      // el modelo auditado (morphTo)
+```
+
+## ⚠️ Limitaciones
+
+- Los updates/deletes masivos (`Post::where(...)->update()`) no disparan eventos de Eloquent, asi que no se registran.
+- `user_id` sale del guard por defecto. Las rutas protegidas con `auth:<guard>` lo fijan como guard por defecto automaticamente.
 
 ## 📄 Estructura de la tabla model_changes
 
@@ -119,8 +141,8 @@ Valores registrados:
 
 ## ✅ Compatibilidad
 
-- PHP: >= 8.0
-- Laravel: ^10.0 - ^13.0
+- PHP: >= 8.2
+- Laravel: ^11.0 - ^13.0
 
 ## 📬 Contribuciones
 

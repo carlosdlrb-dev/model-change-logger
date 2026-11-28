@@ -4,59 +4,58 @@
     "type": "library",
     "license": "MIT",
     "keywords": [
-      "laravel",
-      "audit",
-      "logger",
-      "change logger",
-      "model changes",
-      "model logger",
-      "model change logger",
-      "tracks changes",
-      "model change tracking",
-      "laravel audit",  
-      "laravel model audit",
-      "laravel model change",
-      "activity log",
-      "activity logger",
-      "audit log",
-      "eloquent audit",
-      "eloquent changes",
-      "eloquent model changes",
-      "eloquent model audit",
-      "eloquent observer",
-      "change tracking",
-      "change log"
+        "laravel",
+        "audit",
+        "logger",
+        "change logger",
+        "model changes",
+        "model logger",
+        "model change logger",
+        "tracks changes",
+        "model change tracking",
+        "laravel audit",
+        "laravel model audit",
+        "laravel model change",
+        "activity log",
+        "activity logger",
+        "audit log",
+        "eloquent audit",
+        "eloquent changes",
+        "eloquent model changes",
+        "eloquent model audit",
+        "eloquent observer",
+        "change tracking",
+        "change log"
     ],
     "authors": [
-      {
-        "name": "carlosdlrb-dev",
-        "email": "carlosdelarosa1009@gmail.com"
-      }
+        {
+            "name": "carlosdlrb-dev",
+            "email": "carlosdelarosa1009@gmail.com"
+        }
     ],
     "autoload": {
-      "psr-4": {
-        "CarlosDev\\ModelChangeLogger\\": "src/"
-      }
+        "psr-4": {
+            "CarlosDev\\ModelChangeLogger\\": "src/"
+        }
     },
     "autoload-dev": {
-      "psr-4": {
-        "CarlosDev\\ModelChangeLogger\\Tests\\": "tests/"
-      }
+        "psr-4": {
+            "CarlosDev\\ModelChangeLogger\\Tests\\": "tests/"
+        }
     },
     "extra": {
-      "laravel": {
-        "providers": [
-          "CarlosDev\\ModelChangeLogger\\ModelChangeLoggerServiceProvider"
-        ]
-      }
+        "laravel": {
+            "providers": [
+                "CarlosDev\\ModelChangeLogger\\ModelChangeLoggerServiceProvider"
+            ]
+        }
     },
     "require": {
-      "php": "^8.0",
-      "illuminate/support": "^10.0 || ^11.0 || ^12.0 || ^13.0"
+        "php": "^8.2",
+        "illuminate/support": "^11.0 || ^12.0 || ^13.0"
     },
     "require-dev": {
-      "orchestra/testbench": "^8.0 || ^9.0 || ^10.0",
-      "phpunit/phpunit": "^10.0 || ^11.0"
+        "orchestra/testbench": "^9.0 || ^10.0 || ^11.0",
+        "phpunit/phpunit": "^10.5 || ^11.0 || ^12.0"
     }
-  }
-  
+}
