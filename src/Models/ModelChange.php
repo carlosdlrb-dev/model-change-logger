@@ -16,4 +16,15 @@ class ModelChange extends Model
         'event',
         'changed_at'
     ];
+
+    protected $casts = [
+        'old_value' => 'array',
+        'new_value' => 'array',
+        'changed_at' => 'datetime',
+    ];
+
+    public function model()
+    {
+        return $this->morphTo();
+    }
 }

@@ -4,7 +4,9 @@ namespace CarlosDev\ModelChangeLogger\Tests\Feature;
 
 use CarlosDev\ModelChangeLogger\Models\ModelChange;
 use CarlosDev\ModelChangeLogger\Tests\Models\Post;
+use CarlosDev\ModelChangeLogger\Tests\Models\SoftPost;
 use CarlosDev\ModelChangeLogger\Tests\Models\UuidPost;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use CarlosDev\ModelChangeLogger\Tests\TestCase;
 
 class TracksChangesTest extends TestCase
@@ -21,7 +23,7 @@ class TracksChangesTest extends TestCase
         $this->assertNotNull($change);
         $this->assertNull($change->old_value);
 
-        $newValue = json_decode($change->new_value, true);
+        $newValue = $change->new_value;
         $this->assertSame('Hello World', $newValue['title']);
         $this->assertSame('First post', $newValue['content']);
     }
@@ -39,8 +41,8 @@ class TracksChangesTest extends TestCase
 
         $this->assertNotNull($change);
 
-        $oldValue = json_decode($change->old_value, true);
-        $newValue = json_decode($change->new_value, true);
+        $oldValue = $change->old_value;
+        $newValue = $change->new_value;
 
         $this->assertSame(['title' => 'Old title'], $oldValue);
         $this->assertSame(['title' => 'New title'], $newValue);
@@ -60,7 +62,7 @@ class TracksChangesTest extends TestCase
         $this->assertNotNull($change);
         $this->assertNull($change->new_value);
 
-        $oldValue = json_decode($change->old_value, true);
+        $oldValue = $change->old_value;
         $this->assertSame('To delete', $oldValue['title']);
         $this->assertSame('Body', $oldValue['content']);
     }
@@ -73,7 +75,7 @@ class TracksChangesTest extends TestCase
 
         $this->assertSame(0, ModelChange::where('event', 'updated')->count());
         foreach (ModelChange::all() as $change) {
-            $this->assertStringNotContainsString('hash', (string) $change->old_value . $change->new_value);
+            $this->assertStringNotContainsString('hash', json_encode($change->only('old_value', 'new_value')));
         }
     }
 
@@ -92,5 +94,31 @@ class TracksChangesTest extends TestCase
         $post = UuidPost::create(['title' => 'Uuid']);
 
         $this->assertSame($post->id, ModelChange::where('event', 'created')->value('model_id'));
+    }
+
+    public function test_it_logs_soft_delete_restore_and_force_delete(): void
+    {
+        $post = SoftPost::create(['title' => 'Soft']);
+        $post->delete();
+        $post->restore();
+        $post->forceDelete();
+
+        $this->assertSame(
+            ['created', 'deleted', 'restored', 'force_deleted'],
+            $post->modelChanges()->orderBy('id')->pluck('event')->all()
+        );
+        $this->assertSame(['deleted_at' => null], ModelChange::where('event', 'restored')->value('new_value'));
+    }
+
+    public function test_it_uses_morph_map_alias(): void
+    {
+        Relation::morphMap(['post' => Post::class]);
+
+        $post = Post::create(['title' => 'Mapped']);
+
+        $this->assertSame('post', ModelChange::value('model_type'));
+        $this->assertTrue($post->is(ModelChange::first()->model));
+
+        Relation::morphMap([], false);
     }
 }

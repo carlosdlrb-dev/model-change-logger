@@ -20,12 +20,17 @@ trait TracksChanges
                 unset($changes[$model->getUpdatedAtColumn()]);
             }
 
+            // SoftDeletes::restore() saves the model, so it reaches this event as an update of deleted_at to null.
+            $restored = method_exists($model, 'getDeletedAtColumn')
+                && array_key_exists($model->getDeletedAtColumn(), $changes)
+                && $changes[$model->getDeletedAtColumn()] === null;
+
             $changes = self::auditableAttributes($model, $changes);
 
-            if (!empty($changes)) {
+            if ($restored || !empty($changes)) {
                 // getOriginal() still holds pre-save values here; it is synced after the updated event.
                 $original = array_intersect_key($model->getOriginal(), $changes);
-                self::logModelChange($model, 'updated', $original, $changes);
+                self::logModelChange($model, $restored ? 'restored' : 'updated', $original, $changes);
             }
         });
 
@@ -36,6 +41,11 @@ trait TracksChanges
 
             self::logModelChange($model, $event, self::auditableAttributes($model, $model->getAttributes()), null);
         });
+    }
+
+    public function modelChanges()
+    {
+        return $this->morphMany(ModelChange::class, 'model');
     }
 
     private static function auditableAttributes($model, array $attributes): array
@@ -52,10 +62,10 @@ trait TracksChanges
     private static function logModelChange($model, string $event, ?array $old, ?array $new): void
     {
         ModelChange::create([
-            'model_type' => get_class($model),
+            'model_type' => $model->getMorphClass(),
             'model_id'   => $model->getKey(),
-            'old_value'  => $old === null ? null : json_encode($old),
-            'new_value'  => $new === null ? null : json_encode($new),
+            'old_value'  => $old,
+            'new_value'  => $new,
             'user_id'    => Auth::id(),
             'event'      => $event,
             'changed_at' => now(),

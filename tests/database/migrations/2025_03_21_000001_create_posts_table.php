@@ -15,6 +15,13 @@ return new class extends Migration {
             $table->timestamps();
         });
 
+        Schema::create('soft_posts', function (Blueprint $table) {
+            $table->id();
+            $table->string('title');
+            $table->timestamps();
+            $table->softDeletes();
+        });
+
         Schema::create('uuid_posts', function (Blueprint $table) {
             $table->uuid('id')->primary();
             $table->string('title');
@@ -25,6 +32,7 @@ return new class extends Migration {
     public function down(): void
     {
         Schema::dropIfExists('uuid_posts');
+        Schema::dropIfExists('soft_posts');
         Schema::dropIfExists('posts');
     }
 };
